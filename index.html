@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📦 코딩 마법 상자: 변수 체험과 퀴즈!</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        /* 마법상자 3D 효과 및 부드러운 애니메이션 */
+        .box-3d {
+            perspective: 1000px;
+        }
+        .box-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .box-active {
+            animation: bounce 0.5s ease;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+        .log-entry {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-indigo-50 min-h-screen text-slate-800">
+
+    <!-- 헤더 영역 -->
+    <header class="bg-indigo-600 text-white shadow-lg py-6 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <span class="bg-indigo-500 text-yellow-300 text-sm font-bold px-3 py-1 rounded-full uppercase tracking-wider">초등 코딩 수업 자료</span>
+            <h1 class="text-3xl md:text-4xl font-black mt-2 flex items-center justify-center gap-2">
+                📦 마법 상자 "변수"의 비밀!
+            </h1>
+            <p class="text-indigo-100 mt-2 text-sm md:text-base">변수가 어떻게 컴퓨터 안에서 기억되고 작동하는지 직접 체험해봐요!</p>
+        </div>
+    </header>
+
+    <!-- 탭 내비게이션 -->
+    <div class="max-w-4xl mx-auto mt-6 px-4">
+        <div class="flex bg-indigo-100 p-1.5 rounded-xl gap-2 shadow-inner">
+            <button id="tab-play" onclick="switchTab('play')" class="flex-1 py-3 text-center rounded-lg font-bold text-base transition-all duration-300 bg-white text-indigo-700 shadow">
+                🎁 1. 마법 상자 직접 체험하기
+            </button>
+            <button id="tab-quiz" onclick="switchTab('quiz')" class="flex-1 py-3 text-center rounded-lg font-bold text-base transition-all duration-300 text-indigo-600 hover:bg-white/50">
+                ✍️ 2. 도전! 변수 마스터 퀴즈 (10문항)
+            </button>
+        </div>
+    </div>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="max-w-4xl mx-auto p-4 pb-20">
+        
+        <!-- ==================== 탭 1: 변수 체험 시뮬레이터 ==================== -->
+        <section id="content-play" class="space-y-6">
+            <!-- 변수란 무엇인가 간략 소개 -->
+            <div class="bg-white p-5 rounded-2xl shadow-md border-b-4 border-indigo-200">
+                <h2 class="text-xl font-bold text-indigo-800 flex items-center gap-2">
+                    💡 변수란 뭘까요?
+                </h2>
+                <p class="text-slate-600 mt-2 leading-relaxed text-sm md:text-base">
+                    변수는 컴퓨터가 무언가를 기억하기 위해 사용하는 <strong class="text-indigo-600">"이름표가 붙은 상자"</strong>예요.<br>
+                    아래 도구를 사용해 새로운 마법 상자(변수)를 직접 만들고, 값을 넣거나 바꿔보며 상자 속이 어떻게 채워지는지 확인해 보세요!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 제어 컨트롤 영역 -->
+                <div class="bg-white p-5 rounded-2xl shadow-md space-y-6 md:col-span-1 border-t-4 border-amber-400">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+                            ➕ 새로운 상자 만들기
+                        </h3>
+                        <div class="space-y-2">
+                            <label class="text-xs text-slate-500 block">상자 이름 (변수명)</label>
+                            <input type="text" id="new-var-name" placeholder="예: 점수, HP, 나의이름" class="w-full px-3 py-2 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm">
+                            <button onclick="createVariable()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded-xl shadow transition duration-200 text-sm">
+                                🛠️ 이름표 상자 만들기
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <h3 class="text-base font-bold text-slate-800 mb-3">⚡ 예시 상자 가져오기</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="presetVariable('게임_점수', 100)" class="bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs py-2 px-2 rounded-lg font-medium transition text-center">
+                                🎯 게임_점수 (100)
+                            </button>
+                            <button onclick="presetVariable('나의_나이', 12)" class="bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs py-2 px-2 rounded-lg font-medium transition text-center">
+                                🧒 나의_나이 (12)
+                            </button>
+                            <button onclick="presetVariable('플레이어_이름', '길동')" class="bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs py-2 px-2 rounded-lg font-medium transition text-center">
+                                👤 이름 ('길동')
+                            </button>
+                            <button onclick="presetVariable('체력_HP', 3)" class="bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs py-2 px-2 rounded-lg font-medium transition text-center">
+                                ❤️ 체력_HP (3)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 가상 메모리 / 상자 전시 영역 -->
+                <div class="md:col-span-2 space-y-4">
+                    <div class="bg-slate-800 text-white p-4 rounded-2xl shadow-md">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-amber-300 flex items-center gap-2">
+                                🖥️ 내 컴퓨터 변수 저장소 (메모리)
+                            </h3>
+                            <button onclick="resetVariables()" class="text-xs bg-slate-700 hover:bg-rose-600 text-white px-2 py-1 rounded transition">
+                                🗑️ 모두 비우기
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">만들어진 마법 상자들을 한눈에 보여줍니다. (값을 직접 바꾸고 조작해 보세요!)</p>
+                    </div>
+
+                    <!-- 상자들이 배치될 공간 -->
+                    <div id="variables-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- 기본 안내 메시지 (비어있을 때) -->
+                        <div id="empty-state" class="col-span-full bg-white/70 border-2 border-dashed border-slate-300 p-8 rounded-2xl text-center text-slate-500">
+                            <p class="text-2xl mb-2">📦💨</p>
+                            <p class="text-sm font-bold">아직 만들어진 마법 상자가 없습니다.</p>
+                            <p class="text-xs mt-1">왼쪽 메뉴에서 이름표를 적고 버튼을 누르거나 예시를 가져와 보세요!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 변수 작동 로그 콘솔 -->
+            <div class="bg-slate-900 text-emerald-400 p-5 rounded-2xl shadow-xl font-mono text-xs md:text-sm">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                    <span class="font-bold text-slate-400 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                        ⚙️ 컴퓨터 마법 상자 작동 실시간 기록 (로그)
+                    </span>
+                    <button onclick="clearLogs()" class="text-slate-500 hover:text-white transition">지우기</button>
+                </div>
+                <div id="console-logs" class="space-y-1.5 max-h-48 overflow-y-auto">
+                    <div class="text-slate-500">[안내] 마법상자를 만들거나 값을 바꾸면 컴퓨터 내부에서 처리되는 과정이 이곳에 기록됩니다.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 탭 2: 10문제 퀴즈 영역 ==================== -->
+        <section id="content-quiz" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-md border-b-4 border-indigo-200">
+                <h2 class="text-xl font-bold text-indigo-800 flex items-center gap-2">
+                    ✍️ 도전! 변수 마스터 퀴즈
+                </h2>
+                <p class="text-slate-600 mt-2 leading-relaxed text-sm md:text-base">
+                    우리가 배운 변수의 작동 메카니즘을 멋지게 통과해볼까요? 총 10문제를 풀며 변수 마스터에 도전해 보세요!
+                </p>
+            </div>
+
+            <!-- 퀴즈 박스 -->
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-indigo-100 relative overflow-hidden">
+                <!-- 퀴즈 시작 화면 -->
+                <div id="quiz-start-screen" class="text-center py-8 space-y-6">
+                    <div class="text-6xl animate-bounce">🎓</div>
+                    <h3 class="text-2xl font-black text-indigo-900">당신의 변수 지식은 몇 단계일까요?</h3>
+                    <p class="text-slate-500 max-w-md mx-auto text-sm leading-relaxed">
+                        초등학교 5학년 맞춤형 변수 퀴즈 10문항이 준비되어 있습니다. 재미있게 풀면서 지식을 튼튼히 다져요!
+                    </p>
+                    <button onclick="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg py-3.5 px-8 rounded-2xl shadow-lg hover:shadow-indigo-200 transform transition hover:-translate-y-0.5">
+                        🚀 퀴즈 시작하기!
+                    </button>
+                </div>
+
+                <!-- 퀴즈 문제 진행 화면 -->
+                <div id="quiz-play-screen" class="hidden space-y-6">
+                    <!-- 상단 진행 바 -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-bold text-indigo-600">
+                            <span id="quiz-progress-text">문제 1 / 10</span>
+                            <span id="quiz-score-indicator">현재 점수: 0점</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 문제 텍스트 -->
+                    <div class="bg-indigo-50/50 p-5 rounded-2xl border border-indigo-100/50">
+                        <span class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded-full font-bold">질문</span>
+                        <h4 id="quiz-question" class="text-lg md:text-xl font-bold text-slate-800 mt-3 leading-relaxed">
+                            여기에 문제가 표시됩니다.
+                        </h4>
+                    </div>
+
+                    <!-- 힌트 상자 -->
+                    <div id="quiz-hint-box" class="bg-amber-50 border border-amber-200/60 rounded-xl p-3 text-xs md:text-sm text-amber-800 hidden">
+                        💡 <strong>선생님의 힌트:</strong> <span id="quiz-hint-text">여기에 힌트가 들어갑니다.</span>
+                    </div>
+                    <button id="btn-show-hint" onclick="toggleHint()" class="text-xs font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-1">
+                        🔑 힌트 보기
+                    </button>
+
+                    <!-- 선택지 버튼들 -->
+                    <div class="grid grid-cols-1 gap-3.5" id="quiz-options-container">
+                        <!-- 옵션들이 동적으로 주입됩니다 -->
+                    </div>
+
+                    <!-- 해설 피드백 창 (정답 제출 후 노출) -->
+                    <div id="quiz-feedback-box" class="hidden rounded-2xl p-5 border transition-all duration-300">
+                        <div class="flex items-center gap-2 font-bold text-lg" id="feedback-title">
+                            <!-- 정오답 아이콘/텍스트 -->
+                        </div>
+                        <p class="text-sm mt-2 leading-relaxed" id="feedback-rationale">
+                            여기에 정답 이유와 개념 해설이 제공됩니다.
+                        </p>
+                        <button onclick="nextQuestion()" class="mt-4 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold py-2.5 px-6 rounded-xl shadow transition duration-200">
+                            다음 문제 넘어가기 ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 퀴즈 결과 화면 -->
+                <div id="quiz-result-screen" class="hidden text-center py-8 space-y-6">
+                    <div id="result-emoji" class="text-7xl animate-pulse">👑</div>
+                    <h3 class="text-3xl font-black text-slate-800">축하합니다! 퀴즈 완료</h3>
+                    
+                    <div class="bg-indigo-50 max-w-sm mx-auto p-6 rounded-2xl border-2 border-indigo-100">
+                        <p class="text-slate-500 text-sm">최종 맞춘 문제</p>
+                        <p class="text-5xl font-black text-indigo-600 my-2" id="result-score-ratio">10 / 10</p>
+                        <p class="text-indigo-800 font-bold" id="result-grade-name">👑 변수 최고 마스터 등급!</p>
+                    </div>
+
+                    <p class="text-slate-500 text-sm max-w-md mx-auto leading-relaxed" id="result-message">
+                        정말 훌륭해요! 변수 마법상자의 메카니즘을 완벽하게 마스터한 당신은 이제 훌륭한 꼬마 프로그래머입니다.
+                    </p>
+
+                    <div class="flex justify-center gap-3">
+                        <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl shadow transition">
+                            🔄 다시 풀기
+                        </button>
+                        <button onclick="switchTab('play')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-6 rounded-xl transition">
+                            📦 상자 체험하러 가기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-xs mt-12">
+        <p>© 2026 초등학교 코딩 수업 시각화 교재 - 변수 메카니즘 편</p>
+        <p class="mt-1 text-slate-500">학생들의 마우스 클릭 및 터치 반응에 완벽히 호환됩니다.</p>
+    </footer>
+
+
+    <script>
+        /* ==================== 전역 변수 데이터 및 상태 관리 ==================== */
+        let stateVariables = {}; // 현재 생성된 가상 변수들 {이름: 값}
+        
+        // 10문제 퀴즈 데이터 정의
+        const quizData = [
+            {
+                question: "컴퓨터 코딩에서 '변수(Variable)'를 가장 잘 표현하는 알맞은 물건은 무엇일까요?",
+                options: [
+                    { text: "한 번 쓰면 지워지지 않는 절대 매직펜", isCorrect: false, rationale: "매직펜은 한 번 쓰면 지워지지 않지만, 변수는 언제나 값을 마음대로 갈아끼울 수 있어요." },
+                    { text: "원하는 내용의 이름표를 달아두고 값을 담았다 바꿀 수 있는 '마법 상자'", isCorrect: true, rationale: "맞아요! 변수는 메모리 안에 이름을 정해두고 언제든 다른 값을 담아 보관할 수 있는 상자와 같아요." },
+                    { text: "화면을 더 예쁘게 꾸며주는 무지갯빛 물감", isCorrect: false, rationale: "변수는 디자인을 꾸미는 도구가 아니라, 정보를 저장하고 계산하기 위한 장치예요." },
+                    { text: "한 번 들어간 물건은 다시 꺼낼 수 없는 보물 보관 창고", isCorrect: false, rationale: "변수 상자 안의 값은 언제든지 쉽게 확인하고 가져와서 연산에 활용할 수 있답니다." }
+                ],
+                hint: "변수는 값을 담을 수 있으며, 언제든 그 내부의 정보를 바꿀 수 있는 특징이 있습니다."
+            },
+            {
+                question: "변수 상자 하나에 한 번에 담을 수 있는 값(데이터)은 총 몇 개일까요?",
+                options: [
+                    { text: "원하는 만큼 무제한으로 잔뜩 담을 수 있다.", isCorrect: false, rationale: "변수는 무제한 저장소가 아닙니다. 값을 겹쳐서 넣으려고 하면 문제가 발생해요." },
+                    { text: "상자의 크기에 따라 10개에서 20개까지 가능하다.", isCorrect: false, rationale: "변수 상자의 크기와 상관없이 담을 수 있는 수의 본질적 규칙이 있어요." },
+                    { text: "단 1개의 값만 담을 수 있다.", isCorrect: true, rationale: "맞습니다! 변수 상자는 아주 똑똑하면서도 좁아서 단 하나의 정보만 저장해요. 새로운 값이 들어오면 기존의 값은 튕겨 나가 지워져요." },
+                    { text: "변수에는 아예 값을 담을 수 없고 이름표만 달 수 있다.", isCorrect: false, rationale: "변수 상자는 값을 담아두지 않으면 아무 쓸모가 없는 빈 껍데기가 되어버려요." }
+                ],
+                hint: "변수 상자는 한 번에 딱 한 가지만 집중해서 기억할 수 있는 좁은 뇌를 가졌다고 생각해보세요."
+            },
+            {
+                question: "엔트리나 스크래치에서 [점수]라는 변수 상자를 만들었어요. 이 상자에 맨 처음 아무 값도 넣지 않았다면 보통 기본값으로 무엇이 들어있을까요?",
+                options: [
+                    { text: "숫자 0", isCorrect: true, rationale: "올바릅니다. 코딩 프로그램에서 숫자를 저장하기 위해 변수를 새로 만들면, 초기에는 아무것도 안 더해진 기본 숫자 0이 주로 세팅됩니다." },
+                    { text: "숫자 100", isCorrect: false, rationale: "100은 꽤 큰 수예요! 아무것도 세팅하지 않은 상태에서 100점을 미리 주는 컴퓨터는 없답니다." },
+                    { text: "알 수 없는 에러 메세지", isCorrect: false, rationale: "최근의 블록코딩 도구들은 에러를 방지하기 위해 빈 상자에 기본값을 자동으로 넣어줘요." },
+                    { text: "글자 '가나다'", isCorrect: false, rationale: "글자 기본값보다는 수학 연산을 즉시 시작할 수 있도록 특정 숫자가 주로 지정됩니다." }
+                ],
+                hint: "비어 있는 저금통을 사 왔을 때 그 저금통에 들어있는 돈을 생각해보세요."
+            },
+            {
+                question: "변수 상자에 '점수', 'HP', '이름' 같은 이름표(변수명)를 붙여야 하는 진짜 이유는 무엇일까요?",
+                options: [
+                    { text: "이름표를 안 붙이면 상자가 혼자서 움직이다 사라져서", isCorrect: false, rationale: "상자는 컴퓨터 메모리 안에서 도망치지 않아요." },
+                    { text: "상자를 더 예쁘고 화려하게 꾸미기 위해서", isCorrect: false, rationale: "이름표는 장식용이 아니라 구분하기 위한 핵심 논리 기능입니다." },
+                    { text: "수많은 다른 변수 상자들과 헷갈리지 않고 정확히 가리키기 위해", isCorrect: true, rationale: "훌륭한 통찰력이에요! 컴퓨터 안에는 수많은 데이터 상자들이 생길 텐데, 이름이 없으면 우리가 원하는 값을 올바르게 불러올 수 없기 때문입니다." },
+                    { text: "컴퓨터에게 프로그래머의 진짜 이름을 자랑하기 위해서", isCorrect: false, rationale: "변수 이름은 사용자의 실명을 쓰기보다는 그 변수가 무슨 데이터를 담고 있는지를 적어두어야 합니다." }
+                ],
+                hint: "만약 우리 반 친구들 모두가 이름이 없이 똑같이 생겼다면 출석을 부를 때 어떤 일이 벌어질까요?"
+            },
+            {
+                question: "변수의 이름(이름표)을 정할 때, 가장 좋은 방법은 무엇일까요?",
+                options: [
+                    { text: "최대한 신기하고 복잡하게 외계어처럼 짓는다. (예: `asdfqwer1`)", isCorrect: false, rationale: "복잡한 이름은 나중에 자신이 짠 코드인데도 어떤 역할을 하는 변수인지 완전히 까먹게 만들어요." },
+                    { text: "단순히 숫자 하나만 붙인다. (예: `1`, `2`, `3`)", isCorrect: false, rationale: "그 상자 안에 들어있는 데이터가 어떤 가치를 갖는지 이름만 보고 알 수가 없습니다." },
+                    { text: "상자 안에 들어갈 값의 성질(내용)을 누구나 쉽게 짐작할 수 있는 직관적인 이름으로 짓는다. (예: `나의_점수`, `남은_시간`)", isCorrect: true, rationale: "정답입니다! 코딩을 할 때는 다른 사람이나 미래의 내가 알아보기 편하도록 목적이 드러나는 이름표를 붙이는 것이 최고의 규칙입니다." },
+                    { text: "아무 규칙 없이 마우스가 가는 대로 아무렇게나 타이핑한다.", isCorrect: false, rationale: "이는 불성실할 뿐 아니라 추후 코드가 꼬여서 작동하지 않는 원인이 됩니다." }
+                ],
+                hint: "내 서랍장에 물건들을 담을 때, '학용품', '양말'이라고 적는 것이 좋을지 '물건1', '물건2'라고 적는 것이 좋을지 생각해봐요."
+            },
+            {
+                question: "게임에서 체력 변수인 [HP]의 값을 '3'으로 정해두었습니다. 그러다 가시에 부딪혀 '[HP]에 (-1)만큼 더하기' 블록이 실행되었습니다. 이제 [HP] 상자에는 어떤 값이 들어있을까요?",
+                options: [
+                    { text: "4", isCorrect: false, rationale: "더하기를 지시했지만 음수(-1)를 더했으므로 전체 값은 줄어들어야 합니다." },
+                    { text: "2", isCorrect: true, rationale: "빙고! 음수 `-1`만큼 더했다는 것은 수학에서 `1`을 뺀 것과 같아요! 그래서 기존 `3`에서 `1`이 깎인 `2`가 됩니다." },
+                    { text: "3", isCorrect: false, rationale: "가시에 부딪혀 부상을 당했으니 상자의 보존 가치는 줄어들어야 올바릅니다." },
+                    { text: "-3", isCorrect: false, rationale: "기존의 값과 무관하게 갑자기 마이너스로 전환되지는 않습니다. 변수는 기존 값에서 누적해서 변합니다." }
+                ],
+                hint: "3에서 -1을 보태면 수학적으로 어떤 결과가 나오는지 계산해봐요."
+            },
+            {
+                question: "처음에 [나이] 상자에 숫자 '12'를 정해두었다가, 생일이 지나서 '[나이]를 (13)으로 정하기' 블록을 켰습니다. 이때 상자 안에 들어있던 기존의 숫자 '12'는 어떻게 되나요?",
+                options: [
+                    { text: "상자 뒤쪽 구석으로 밀려나서 보관된다.", isCorrect: false, rationale: "상자는 하나만 기억해요! 구석방 같은 임시 공간은 존재하지 않아요." },
+                    { text: "12와 13이 합쳐져서 갑자기 '1213'이 된다.", isCorrect: false, rationale: "글자나 숫자가 무작정 덧붙지 않고 새로운 데이터가 완벽하게 대체하게 됩니다." },
+                    { text: "영구적으로 삭제되어 완전히 사라진다 (덮어쓰기).", isCorrect: true, rationale: "맞아요! 새 값인 `13`이 밀고 들어오는 순간, 기존의 `12`는 흔적도 없이 사라져 버립니다. 이것을 '덮어쓰기(Overwrite)' 메카니즘이라고 해요." },
+                    { text: "상자 속에서 스스로 반반씩 쪼개져 공존한다.", isCorrect: false, rationale: "하나의 상자 공간은 조각내서 멀티태스킹을 할 수 없습니다." }
+                ],
+                hint: "컵에 물이 꽉 차 있을 때 다른 음료수를 들이부으면 원래 물은 다 흘러 넘쳐 흘러가서 사라져 버리죠."
+            },
+            {
+                question: "텍스트 코딩(C언어, 파이썬 등)에서 `나이 = 12` 라는 코드를 만났습니다. 이 등호(=) 기호는 컴퓨터에서 진짜 어떤 메카니즘으로 쓰일까요?",
+                options: [
+                    { text: "'나이'라는 변수와 숫자 '12'가 수학적으로 서로 같다는 뜻이다.", isCorrect: false, rationale: "수학 시간에는 등호가 '같다'이지만, 코딩에서는 완전히 다른 동작(대입)을 명령합니다." },
+                    { text: "'나이'라는 상자 안에 '12'라는 값을 집어넣어라(대입해라)는 뜻이다.", isCorrect: true, rationale: "맞습니다! 코딩에서 등호 `=`는 '오른쪽에 있는 정보를 왼쪽의 변수 상자에 대입해라(집어넣어라)'라는 화살표($\\leftarrow$) 모양의 지시어입니다." },
+                    { text: "나이가 12가 될 때까지 무조건 기다리라는 대기 명령이다.", isCorrect: false, rationale: "대기 처리를 위해 사용하는 연산자가 아닙니다." },
+                    { text: "'나이'라는 변수를 화면에서 삭제하라는 파괴 명령이다.", isCorrect: false, rationale: "값을 채우는 대입 명령이지, 상자 자체를 없애는 코드가 아닙니다." }
+                ],
+                hint: "수학 시간의 `=`과 코딩 시간의 `=`은 생김새만 같고 쓰임새는 서로 달라요. 오른쪽에 있는 보석을 왼쪽 상자에 넣는 동작입니다."
+            },
+            {
+                question: "게임에서 '동전을 먹을 때마다 점수가 10점씩 추가되는 기능'을 변수로 만든다면, 어떤 블록을 반복적으로 사용해야 할까요?",
+                options: [
+                    { text: "`[점수]를 (10)으로 정하기`", isCorrect: false, rationale: "이 블록을 쓰면 동전을 100개 먹어도 맨날 점수가 누적되지 않고 계속 딱 10점 제자리로 굳어버려요." },
+                    { text: "`[점수] 상자 지우기`", isCorrect: false, rationale: "동전을 먹는 기쁜 순간에 상자를 지워버리면 쌓아 올린 기록이 모두 물거품이 됩니다." },
+                    { text: "`[점수]에 (10)만큼 더하기`", isCorrect: true, rationale: "정확합니다! 기존 상자 속 값에 매번 10씩 누적해서 더해주는 `더하기` 연산 메카니즘을 활용해야 동전 수만큼 계속 점수가 커집니다." },
+                    { text: "`[점수]를 (0)으로 정하기`", isCorrect: false, rationale: "이것은 게임을 리셋하여 완전히 처음부터 시작하고 싶을 때 쓰는 초기화용 블록입니다." }
+                ],
+                hint: "계속해서 기존 기록을 살리면서 '추가로 늘려나간다'는 느낌의 블록을 찾아야 해요."
+            },
+            {
+                question: "만약 우리가 코딩을 할 때 '변수'를 전혀 사용할 수 없다면 어떤 심각한 문제가 생길까요?",
+                options: [
+                    { text: "키보드나 마우스가 먹통이 되어 작동을 중지한다.", isCorrect: false, rationale: "입력장치의 물리적 하드웨어 작동은 변수 사용 유무와 직접적 관계는 없습니다." },
+                    { text: "게임 중에 먹은 점수나 남은 체력(HP) 같은 실시간 정보를 컴퓨터가 저장해둘 수 없어 게임을 만들 수 없다.", isCorrect: true, rationale: "완벽한 정답입니다! 변수가 없다면 컴퓨터는 흘러가는 정보를 전혀 기억해 둘 수 없기 때문에 점수 계산도, 플레이어 이름 기억도, 체력 계산도 불가능해져서 복잡한 프로그램을 아예 구현할 수 없습니다." },
+                    { text: "컴퓨터 화면의 전원이 완전히 꺼져버린다.", isCorrect: false, rationale: "전원 공급은 모니터 하드웨어와 전력 장치의 역할입니다." },
+                    { text: "코딩 프로그램의 글씨 색깔이 모두 까맣게 바뀐다.", isCorrect: false, rationale: "글씨 색상의 테마 설정과 논리적 메모리인 변수는 무관합니다." }
+                ],
+                hint: "우리가 머릿속에 기억장치(메모리)를 완벽하게 상실한다면 일상생활에서 어떤 일이 벌어질지 상상해보세요."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        /* ==================== 탭 전환 관련 로직 ==================== */
+        function switchTab(tab) {
+            const tabPlay = document.getElementById('tab-play');
+            const tabQuiz = document.getElementById('tab-quiz');
+            const contentPlay = document.getElementById('content-play');
+            const contentQuiz = document.getElementById('content-quiz');
+
+            if (tab === 'play') {
+                tabPlay.className = "flex-1 py-3 text-center rounded-lg font-bold text-base transition-all duration-300 bg-white text-indigo-700 shadow";
+                tabQuiz.className = "flex-1 py-3 text-center rounded-lg font-bold text-base transition-all duration-300 text-indigo-600 hover:bg-white/50";
+                contentPlay.classList.remove('hidden');
+                contentQuiz.classList.add('hidden');
+                addLog('system', '변수 체험 놀이터 탭으로 이동했습니다.');
+            } else {
+                tabQuiz.className = "flex-1 py-3 text-center rounded-lg font-bold text-base transition-all duration-300 bg-white text-indigo-700 shadow";
+                tabPlay.className = "flex-1 py-3 text-center rounded-lg font-bold text-base transition-all duration-300 text-indigo-600 hover:bg-white/50";
+                contentQuiz.classList.remove('hidden');
+                contentPlay.classList.add('hidden');
+                addLog('system', '변수 마스터 퀴즈 탭으로 이동했습니다.');
+            }
+        }
+
+        /* ==================== 1탭 : 변수 체험 도구 관련 함수들 ==================== */
+        
+        // 콘솔에 로그 메세지 기록
+        function addLog(type, text) {
+            const consoleBox = document.getElementById('console-logs');
+            const time = new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            let colorClass = "text-slate-300";
+            if (type === 'create') colorClass = "text-cyan-300";
+            if (type === 'update') colorClass = "text-amber-300 font-semibold";
+            if (type === 'delete') colorClass = "text-rose-400";
+            if (type === 'system') colorClass = "text-indigo-400";
+
+            const logHtml = `<div class="log-entry ${colorClass}">[${time}] ${text}</div>`;
+            consoleBox.insertAdjacentHTML('beforeend', logHtml);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('console-logs').innerHTML = `<div class="text-slate-500">[안내] 콘솔 기록이 청소되었습니다.</div>`;
+        }
+
+        // 변수 목록 다시 그리기 (렌더링)
+        function renderVariables() {
+            const container = document.getElementById('variables-container');
+            const emptyState = document.getElementById('empty-state');
+            
+            // 기존 렌더링 카드들 제거 (안내 메세지는 보관)
+            const cards = container.querySelectorAll('.variable-card');
+            cards.forEach(card => card.remove());
+
+            const keys = Object.keys(stateVariables);
+            if (keys.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            keys.forEach(name => {
+                const value = stateVariables[name];
+                const cardHtml = `
+                    <div class="variable-card bg-white p-5 rounded-2xl shadow-md border-2 border-indigo-100 flex flex-col justify-between space-y-4 transition duration-300 hover:shadow-lg hover:border-indigo-300" id="card-${name}">
+                        <!-- 카드 위 이름표 및 삭제 버튼 -->
+                        <div class="flex justify-between items-center border-b border-dashed border-indigo-100 pb-2">
+                            <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2.5 py-1 rounded-full flex items-center gap-1">
+                                🏷️ ${name}
+                            </span>
+                            <button onclick="deleteVariable('${name}')" class="text-slate-400 hover:text-rose-500 text-xs font-bold transition">삭제</button>
+                        </div>
+                        
+                        <!-- 3D 느낌의 마법 상자 비주얼 -->
+                        <div class="box-3d flex flex-col items-center py-3">
+                            <div class="box-inner bg-gradient-to-br from-amber-100 to-amber-200 border-2 border-amber-400 rounded-xl px-6 py-4 w-full text-center relative shadow-inner" id="box-visual-${name}">
+                                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-amber-400 text-amber-950 font-black text-[10px] px-2 py-0.5 rounded shadow">BOX</div>
+                                <div class="text-2xl font-black text-amber-950 truncate mt-1" id="value-text-${name}">${formatDisplayValue(value)}</div>
+                                <div class="text-[10px] text-amber-700/80 mt-1">타입: ${typeof value === 'number' ? '🔢 숫자' : '🔤 글자'}</div>
+                            </div>
+                        </div>
+
+                        <!-- 컨트롤 폼 -->
+                        <div class="space-y-2">
+                            <div class="flex gap-1.5">
+                                <input type="text" id="input-${name}" placeholder="새로운 값" class="flex-1 px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-indigo-400">
+                                <button onclick="updateVariable('${name}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">
+                                    대입(=)
+                                </button>
+                            </div>
+                            <!-- 사칙연산 빠른 단축키 (숫자 변수일 때만 제공) -->
+                            ${typeof value === 'number' ? `
+                            <div class="flex gap-1">
+                                <button onclick="modifyNumberValue('${name}', 1)" class="flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold py-1 rounded transition border border-emerald-200">+1 더하기</button>
+                                <button onclick="modifyNumberValue('${name}', -1)" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold py-1 rounded transition border border-rose-200">-1 빼기</button>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        // 출력 형식 알맞게 가공
+        function formatDisplayValue(val) {
+            if (typeof val === 'string') {
+                return `"${val}"`;
+            }
+            return val;
+        }
+
+        // 새로운 변수 박스 생성
+        function createVariable() {
+            const inputElement = document.getElementById('new-var-name');
+            let name = inputElement.value.trim().replace(/\s+/g, '_'); // 공백은 언더바로 전환
+
+            if (!name) {
+                alertUser('상자 이름표에 적을 이름을 정해주세요!');
+                return;
+            }
+
+            if (stateVariables.hasOwnProperty(name)) {
+                alertUser('똑같은 이름표를 가진 상자가 이미 존재해요! 다른 이름을 적어주세요.');
+                return;
+            }
+
+            // 기본 초깃값 0으로 새 변수 생성
+            stateVariables[name] = 0;
+            inputElement.value = '';
+            
+            renderVariables();
+            addLog('create', `새 마법 상자 [ ${name} ]을(를) 생성하고 값 0으로 초기화했습니다.`);
+            animateBox(name);
+        }
+
+        // 예시에서 불러오기 프리셋
+        function presetVariable(name, value) {
+            if (stateVariables.hasOwnProperty(name)) {
+                addLog('system', `이미 동일한 이름의 예시 상자 [ ${name} ]가 존재하여 값을 새로 덮어씌웠습니다.`);
+            } else {
+                addLog('create', `예시 템플릿 상자 [ ${name} ]을(를) 메모리에 올렸습니다.`);
+            }
+            stateVariables[name] = value;
+            renderVariables();
+            animateBox(name);
+        }
+
+        // 변수 삭제
+        function deleteVariable(name) {
+            delete stateVariables[name];
+            renderVariables();
+            addLog('delete', `메모리에서 [ ${name} ] 상자를 파괴하고 흔적을 삭제했습니다.`);
+        }
+
+        // 변수 일괄 리셋
+        function resetVariables() {
+            stateVariables = {};
+            renderVariables();
+            addLog('system', '모든 변수 상자가 소멸되었으며, 메모리 저장소가 초기 상태로 완벽히 비워졌습니다.');
+        }
+
+        // 텍스트 인풋을 이용해 변수 값 덮어쓰기
+        function updateVariable(name) {
+            const inputVal = document.getElementById(`input-${name}`).value.trim();
+            if (inputVal === '') {
+                alertUser('상자에 대입할 새로운 데이터를 입력해주세요!');
+                return;
+            }
+
+            let oldValue = stateVariables[name];
+            let newValue;
+
+            // 정수나 소수로 변환 가능하면 숫자로, 불가능하면 일반 문자로 파싱
+            if (!isNaN(inputVal) && inputVal !== '') {
+                newValue = Number(inputVal);
+            } else {
+                newValue = inputVal;
+            }
+
+            stateVariables[name] = newValue;
+            
+            // 기존 렌더 상태 갱신
+            renderVariables();
+            
+            addLog('update', `상자 [ ${name} ] 변경 : 기존 값 "${oldValue}"이(가) 버려지고, 새 값 "${newValue}"(이)가 덮어써졌습니다.`);
+            animateBox(name);
+        }
+
+        // 단축 연산툴 (+1, -1)
+        function modifyNumberValue(name, delta) {
+            let oldValue = stateVariables[name];
+            if (typeof oldValue !== 'number') return;
+
+            let newValue = oldValue + delta;
+            stateVariables[name] = newValue;
+
+            renderVariables();
+            addLog('update', `상자 [ ${name} ] 연산 : 기존값 ${oldValue} ➡️ 새값 ${newValue} (변화량: ${delta > 0 ? '+' : ''}${delta})`);
+            animateBox(name);
+        }
+
+        // 상자 연산 시 튀는 반응형 애니메이션 트리거
+        function animateBox(name) {
+            const target = document.getElementById(`box-visual-${name}`);
+            if (target) {
+                target.classList.add('box-active');
+                setTimeout(() => {
+                    target.classList.remove('box-active');
+                }, 500);
+            }
+        }
+
+        // 모달 브라우저 경고창 대신 사용
+        function alertUser(msg) {
+            addLog('system', `⚠️ 경고: ${msg}`);
+            // 임시 전용 알림 레이어
+            const alertDiv = document.createElement('div');
+            alertDiv.className = "fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-rose-600 text-white text-sm font-bold px-6 py-3 rounded-full shadow-2xl z-50 log-entry";
+            alertDiv.innerText = "🚨 " + msg;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+
+        /* ==================== 2탭 : 10문제 퀴즈 엔진 로직 ==================== */
+        
+        function startQuiz() {
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-play-screen').classList.remove('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // 헤더 정보 업데이트
+            document.getElementById('quiz-progress-text').innerText = `문제 ${currentQuestionIndex + 1} / ${quizData.length}`;
+            document.getElementById('quiz-score-indicator').innerText = `현재 점수: ${score * 10}점`;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // 문제 텍스트 및 힌트 세팅
+            document.getElementById('quiz-question').innerText = currentQ.question;
+            document.getElementById('quiz-hint-text').innerText = currentQ.hint;
+            
+            // 힌트 기본 숨김
+            document.getElementById('quiz-hint-box').classList.add('hidden');
+            document.getElementById('btn-show-hint').innerText = "🔑 힌트 보기";
+
+            // 해설 피드백 상자 숨김
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+
+            // 옵션 렌더링
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            currentQ.options.forEach((opt, idx) => {
+                const optButton = document.createElement('button');
+                optButton.className = "w-full text-left bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 p-4 rounded-xl font-medium transition duration-200 text-sm md:text-base flex items-start gap-3 shadow-sm";
+                optButton.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="flex-1">${opt.text}</span>
+                `;
+                optButton.onclick = () => selectOption(optButton, opt, idx);
+                optionsContainer.appendChild(optButton);
+            });
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById('quiz-hint-box');
+            const hintBtn = document.getElementById('btn-show-hint');
+            if (hintBox.classList.contains('hidden')) {
+                hintBox.classList.remove('hidden');
+                hintBtn.innerText = "🔒 힌트 접기";
+            } else {
+                hintBox.classList.add('hidden');
+                hintBtn.innerText = "🔑 힌트 보기";
+            }
+        }
+
+        function selectOption(buttonElement, option, selectedIndex) {
+            if (isAnswered) return; // 이미 답안을 선택했다면 클릭 무시
+            isAnswered = true;
+
+            const currentQ = quizData[currentQuestionIndex];
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackRationale = document.getElementById('feedback-rationale');
+
+            // 옵션 정답/오답 하이라이팅 처리
+            const optionsContainer = document.getElementById('quiz-options-container');
+            const buttons = optionsContainer.querySelectorAll('button');
+
+            buttons.forEach((btn, idx) => {
+                const opt = currentQ.options[idx];
+                btn.onclick = null; // 더 이상 클릭 불가
+                
+                if (opt.isCorrect) {
+                    // 무조건 정답지는 연두색 처리
+                    btn.className = "w-full text-left bg-emerald-50 border-2 border-emerald-400 p-4 rounded-xl font-bold text-emerald-900 text-sm md:text-base flex items-start gap-3 shadow-md";
+                    btn.querySelector('span').className = "w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center shrink-0";
+                } else if (idx === selectedIndex) {
+                    // 내가 선택했는데 틀린 오답지는 빨간색 처리
+                    btn.className = "w-full text-left bg-rose-50 border-2 border-rose-300 p-4 rounded-xl font-bold text-rose-900 text-sm md:text-base flex items-start gap-3 shadow-md";
+                    btn.querySelector('span').className = "w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center shrink-0";
+                } else {
+                    // 그 외 선택하지 않은 틀린 오답지는 연하게 처리
+                    btn.className = "w-full text-left bg-slate-50 border border-slate-100 p-4 rounded-xl font-medium text-slate-400 text-sm md:text-base flex items-start gap-3 opacity-60";
+                }
+            });
+
+            // 결과 해설 상자 제공
+            feedbackBox.classList.remove('hidden');
+            if (option.isCorrect) {
+                score++;
+                feedbackBox.className = "rounded-2xl p-5 border bg-emerald-50 border-emerald-300 log-entry";
+                feedbackTitle.innerHTML = `<span class="text-2xl">⭕</span> <span class="text-emerald-800">정답입니다! 너무 잘 맞췄어요.</span>`;
+                feedbackRationale.className = "text-sm mt-2 leading-relaxed text-emerald-700";
+            } else {
+                feedbackBox.className = "rounded-2xl p-5 border bg-rose-50 border-rose-200 log-entry";
+                feedbackTitle.innerHTML = `<span class="text-2xl">❌</span> <span class="text-rose-800">아쉬워요! 틀렸습니다.</span>`;
+                feedbackRationale.className = "text-sm mt-2 leading-relaxed text-rose-700";
+            }
+            
+            // 상세 해설 대입
+            feedbackRationale.innerHTML = option.rationale;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-play-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+            const scoreRatio = document.getElementById('result-score-ratio');
+            const gradeName = document.getElementById('result-grade-name');
+            const resultEmoji = document.getElementById('result-emoji');
+            const messageText = document.getElementById('result-message');
+
+            scoreRatio.innerText = `${score} / ${quizData.length}`;
+
+            // 점수 구간별 피드백 및 등급 부여
+            if (score === 10) {
+                resultEmoji.innerText = "👑";
+                gradeName.innerText = "👑 변수 무한 마스터 등급!";
+                messageText.innerText = "우와! 10문제를 모두 맞혔어요. 변수의 메카니즘(상자 만들기, 값 집어넣기, 덮어쓰기)을 100% 완벽히 정복한 당신은 이미 멋진 미래의 프로그래머입니다! 훌륭해요!";
+            } else if (score >= 7) {
+                resultEmoji.innerText = "🥈";
+                gradeName.innerText = "🥈 꼬마 수석 프로그래머 등급!";
+                messageText.innerText = "대단해요! 변수 상자의 성질과 대입 기호의 규칙에 대해 아주 깊이 이해하고 있네요. 아쉽게 틀린 문제만 다시 복습하면 완벽하게 마스터할 수 있어요!";
+            } else if (score >= 4) {
+                resultEmoji.innerText = "🥉";
+                gradeName.innerText = "🥉 성장하는 코딩 꿈나무 등급!";
+                messageText.innerText = "좋은 출발이에요! 컴퓨터가 변수를 통해 기억 장치를 쓰는 방법들을 씩씩하게 잘 이해해 나가고 있어요. '변수 놀이터 체험판'을 좀 더 조작해본 뒤에 다시 한번 도전해 볼까요?";
+            } else {
+                resultEmoji.innerText = "🌱";
+                gradeName.innerText = "🌱 호기심 가득 새싹 등급!";
+                messageText.innerText = "괜찮아요! 처음 배우면 변수 상자에 대입하고 덮어써 지는 규칙이 조금 헷갈릴 수 있어요. 1번 탭의 '체험 상자'들을 직접 만들며 값이 어떻게 바뀌는지 5분간 놀아본 후 다시 시도해 봐요!";
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // 초기 상태 실행
+        window.onload = function() {
+            renderVariables();
+            addLog('system', '변수 체험 교구 준비 완료! 학생들과 마법 상자를 자유롭게 만들어 보세요.');
+        }
+    </script>
+</body>
+</html>
